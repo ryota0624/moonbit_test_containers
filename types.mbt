@@ -3,22 +3,36 @@
 
 ///|
 /// Wait strategy for container readiness
+#derive(Debug, Eq)
 pub(all) enum WaitStrategy {
-  TcpPort(Int) // Wait for TCP port to be open
-  Seconds(Int) // Wait for a fixed number of seconds
-  HttpGet(String, Int) // Wait for HTTP endpoint (path, expected_status_code)
+  TcpPort(Int32) // Wait for TCP port to be open
+  Seconds(Int32) // Wait for a fixed number of seconds
+  HttpGet(String, Int32) // Wait for HTTP endpoint (path, expected_status_code)
   LogMessage(String) // Wait for a specific message in container logs
-} derive(Show, Eq)
+}
 
 ///|
 /// Error type for testcontainers operations
+#derive(Debug, Eq)
 pub(all) enum TestContainerError {
   DockerCommandFailed(String)
   ContainerNotFound(String)
   PortMappingFailed(String)
   InvalidConfiguration(String)
   WaitStrategyTimeout(String)
-} derive(Show, Eq)
+}
+
+///|
+pub impl Show for WaitStrategy with fn output(self, logger) {
+  match self {
+    TcpPort(port) => logger.write_string("TcpPort(\{port})")
+    Seconds(seconds) => logger.write_string("Seconds(\{seconds})")
+    HttpGet(path, status) =>
+      logger.write_string("HttpGet(\{path.escape()}, \{status})")
+    LogMessage(message) =>
+      logger.write_string("LogMessage(\{message.escape()})")
+  }
+}
 
 ///|
 /// Volume mount configuration
@@ -33,7 +47,7 @@ pub struct VolumeMount {
 pub struct LogOptions {
   follow : Bool // -f: follow log output (stream mode)
   timestamps : Bool // -t: show timestamps
-  tail : Int? // --tail N: show last N lines
+  tail : Int32? // --tail N: show last N lines
   since : String? // --since: show logs since timestamp
   until : String? // --until: show logs until timestamp
 }
@@ -41,7 +55,7 @@ pub struct LogOptions {
 ///|
 /// Create default LogOptions
 pub fn LogOptions::default() -> LogOptions {
-  { follow: false, timestamps: false, tail: None, since: None, until: None }
+  { follow: false, timestamps: false, tail: None, since: None, until: None, }
 }
 
 ///|
@@ -61,8 +75,8 @@ pub fn LogOptions::with_timestamps(
 
 ///|
 /// Set tail option
-pub fn LogOptions::with_tail(self : LogOptions, lines : Int) -> LogOptions {
-  { ..self, tail: Some(lines) }
+pub fn LogOptions::with_tail(self : LogOptions, lines : Int32) -> LogOptions {
+  { ..self, tail: Some(lines), }
 }
 
 ///|
@@ -71,7 +85,7 @@ pub fn LogOptions::with_since(
   self : LogOptions,
   timestamp : String,
 ) -> LogOptions {
-  { ..self, since: Some(timestamp) }
+  { ..self, since: Some(timestamp), }
 }
 
 ///|
@@ -80,7 +94,7 @@ pub fn LogOptions::with_until(
   self : LogOptions,
   timestamp : String,
 ) -> LogOptions {
-  { ..self, until: Some(timestamp) }
+  { ..self, until: Some(timestamp), }
 }
 
 ///|
@@ -88,11 +102,11 @@ pub fn LogOptions::with_until(
 pub struct ContainerImage {
   name : String
   tag : String
-  exposed_ports : Array[Int]
+  exposed_ports : Array[Int32]
   env_vars : Array[(String, String)]
   cmd : Array[String]
   wait_strategy : WaitStrategy?
-  wait_timeout : Int // seconds, default 60
+  wait_timeout : Int32 // seconds, default 60
   volumes : Array[VolumeMount] // volume mounts
 }
 
@@ -101,7 +115,7 @@ pub struct ContainerImage {
 pub struct Container {
   id : String
   image : ContainerImage
-  port_mappings : Array[(Int, Int)] // (container_port, host_port)
+  port_mappings : Array[(Int32, Int32)] // (container_port, host_port)
 }
 
 ///|
@@ -123,11 +137,11 @@ pub fn ContainerImage::new(name : String, tag : String) -> ContainerImage {
 /// Add an exposed port to the container configuration
 pub fn ContainerImage::with_exposed_port(
   self : ContainerImage,
-  port : Int,
+  port : Int32,
 ) -> ContainerImage {
   let ports = self.exposed_ports.copy()
   ports.push(port)
-  { ..self, exposed_ports: ports }
+  { ..self, exposed_ports: ports, }
 }
 
 ///|
@@ -139,7 +153,7 @@ pub fn ContainerImage::with_env_var(
 ) -> ContainerImage {
   let vars = self.env_vars.copy()
   vars.push((key, value))
-  { ..self, env_vars: vars }
+  { ..self, env_vars: vars, }
 }
 
 ///|
@@ -157,16 +171,16 @@ pub fn ContainerImage::with_wait_for(
   self : ContainerImage,
   strategy : WaitStrategy,
 ) -> ContainerImage {
-  { ..self, wait_strategy: Some(strategy) }
+  { ..self, wait_strategy: Some(strategy), }
 }
 
 ///|
 /// Set the wait timeout in seconds (default: 60)
 pub fn ContainerImage::with_wait_timeout(
   self : ContainerImage,
-  timeout : Int,
+  timeout : Int32,
 ) -> ContainerImage {
-  { ..self, wait_timeout: timeout }
+  { ..self, wait_timeout: timeout, }
 }
 
 ///|
@@ -177,7 +191,7 @@ pub fn ContainerImage::with_volume(
   container_path : String,
 ) -> ContainerImage {
   let volumes = self.volumes.copy()
-  volumes.push({ host_path, container_path, read_only: false })
+  volumes.push({ host_path, container_path, read_only: false, })
   { ..self, volumes, }
 }
 
@@ -189,6 +203,6 @@ pub fn ContainerImage::with_volume_ro(
   container_path : String,
 ) -> ContainerImage {
   let volumes = self.volumes.copy()
-  volumes.push({ host_path, container_path, read_only: true })
+  volumes.push({ host_path, container_path, read_only: true, })
   { ..self, volumes, }
 }

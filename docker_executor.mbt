@@ -6,7 +6,7 @@
 ///|
 /// Parse port mapping output from docker port command
 /// Expected format: "0.0.0.0:32768" or "[::]:32768"
-pub fn parse_port_mapping(output : String) -> Int? {
+pub fn parse_port_mapping(output : String) -> Int32? {
   // Find the last colon and extract the port number after it
   let chars = output.to_array()
   let mut last_colon_idx = -1
@@ -28,7 +28,7 @@ pub fn parse_port_mapping(output : String) -> Int? {
   let port_str = String::from_array(port_chars)
   Some(
     // Parse to integer
-    @strconv.parse_int(port_str),
+    @string.parse_int(port_str),
   ) catch {
     _ => None
   }

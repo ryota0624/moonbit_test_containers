@@ -32,7 +32,6 @@ async test "logsbasic" {
           return
         }
       }
-
     }
     Err(e) => {
       println("Failed to start container: \{e.to_string()}")
@@ -73,7 +72,6 @@ async test "get_logs - multiple lines" {
 
       // Cleanup
       let _ = c.cleanup()
-
     }
     Err(e) => {
       println("Failed to start container: \{e.to_string()}")
@@ -105,7 +103,6 @@ async test "get_logs - empty log" {
 
       // Cleanup
       let _ = c.cleanup()
-
     }
     Err(e) => {
       println("Failed to start container: \{e.to_string()}")
@@ -140,7 +137,6 @@ async test "get_logs - unicode characters" {
 
       // Cleanup
       let _ = c.cleanup()
-
     }
     Err(e) => {
       println("Failed to start container: \{e.to_string()}")

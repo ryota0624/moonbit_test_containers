@@ -8,7 +8,7 @@ priv type AnyValue
 
 ///|
 /// Convert AnyValue to Int
-extern "js" fn AnyValue::as_int(self : AnyValue) -> Int =
+extern "js" fn AnyValue::as_int(self : AnyValue) -> Int32 =
   #| (self) => { return self; }
 
 ///|
@@ -24,11 +24,11 @@ extern "js" fn AnyValue::as_bool(self : AnyValue) -> Bool =
 ///|
 /// Execute docker command synchronously using Node.js child_process.execSync
 ///
-/// Returns: Array[AnyValue] where [exit_status, output]
+/// Returns: FixedArray[AnyValue] where [exit_status, output]
 extern "js" fn exec_docker_sync(
   command : String,
-  args : Array[String],
-) -> Array[AnyValue] =
+  args : FixedArray[String],
+) -> FixedArray[AnyValue] =
   #| (command, args) => {
   #|   // Import Node.js child_process module
   #|   const { spawnSync } = require('child_process');
@@ -66,8 +66,8 @@ pub async fn exec_docker(
 ) -> Result[String, TestContainerError] noraise {
   let command = "docker"
 
-  // Call FFI function - returns Array[AnyValue]
-  let result = exec_docker_sync(command, args)
+  // Call FFI function - returns FixedArray[AnyValue]
+  let result = exec_docker_sync(command, FixedArray::from_array(args))
 
   // Extract values from array
   let status = result[0].as_int()

@@ -1,10 +1,14 @@
 // Generated using `moon info`, DON'T EDIT IT
 package "ryota0624/moonbit_test_containers"
 
+import {
+  "moonbitlang/core/debug",
+}
+
 // Values
 pub async fn exec_docker(Array[String]) -> Result[String, TestContainerError] noraise
 
-pub fn parse_port_mapping(String) -> Int?
+pub fn parse_port_mapping(String) -> Int32?
 
 // Errors
 
@@ -12,10 +16,10 @@ pub fn parse_port_mapping(String) -> Int?
 pub struct Container {
   id : String
   image : ContainerImage
-  port_mappings : Array[(Int, Int)]
+  port_mappings : Array[(Int32, Int32)]
 }
 pub async fn Container::cleanup(Self) -> Result[Unit, TestContainerError]
-pub fn Container::get_host_port(Self, Int) -> Int?
+pub fn Container::get_host_port(Self, Int32) -> Int32?
 pub fn Container::get_id(Self) -> String
 pub async fn Container::get_logs(Self) -> Result[String, TestContainerError] noraise
 pub async fn Container::get_logs_with_options(Self, LogOptions) -> Result[String, TestContainerError]
@@ -26,37 +30,38 @@ pub async fn Container::stream_logs(Self, (String) -> Unit, options? : LogOption
 pub struct ContainerImage {
   name : String
   tag : String
-  exposed_ports : Array[Int]
+  exposed_ports : Array[Int32]
   env_vars : Array[(String, String)]
   cmd : Array[String]
   wait_strategy : WaitStrategy?
-  wait_timeout : Int
+  wait_timeout : Int32
   volumes : Array[VolumeMount]
 }
 pub fn ContainerImage::new(String, String) -> Self
 pub async fn ContainerImage::start(Self) -> Result[Container, TestContainerError] noraise
 pub fn ContainerImage::with_cmd(Self, Array[String]) -> Self
 pub fn ContainerImage::with_env_var(Self, String, String) -> Self
-pub fn ContainerImage::with_exposed_port(Self, Int) -> Self
+pub fn ContainerImage::with_exposed_port(Self, Int32) -> Self
 pub fn ContainerImage::with_volume(Self, String, String) -> Self
 pub fn ContainerImage::with_volume_ro(Self, String, String) -> Self
 pub fn ContainerImage::with_wait_for(Self, WaitStrategy) -> Self
-pub fn ContainerImage::with_wait_timeout(Self, Int) -> Self
+pub fn ContainerImage::with_wait_timeout(Self, Int32) -> Self
 
 pub struct LogOptions {
   follow : Bool
   timestamps : Bool
-  tail : Int?
+  tail : Int32?
   since : String?
   until : String?
 }
 pub fn LogOptions::default() -> Self
 pub fn LogOptions::with_follow(Self, Bool) -> Self
 pub fn LogOptions::with_since(Self, String) -> Self
-pub fn LogOptions::with_tail(Self, Int) -> Self
+pub fn LogOptions::with_tail(Self, Int32) -> Self
 pub fn LogOptions::with_timestamps(Self, Bool) -> Self
 pub fn LogOptions::with_until(Self, String) -> Self
 
+#derive(Eq, @debug.Debug)
 pub(all) enum TestContainerError {
   DockerCommandFailed(String)
   ContainerNotFound(String)
@@ -65,7 +70,6 @@ pub(all) enum TestContainerError {
   WaitStrategyTimeout(String)
 }
 pub fn TestContainerError::to_string(Self) -> String
-pub impl Eq for TestContainerError
 pub impl Show for TestContainerError
 
 pub struct VolumeMount {
@@ -74,16 +78,15 @@ pub struct VolumeMount {
   read_only : Bool
 }
 
+#derive(Eq, @debug.Debug)
 pub(all) enum WaitStrategy {
-  TcpPort(Int)
-  Seconds(Int)
-  HttpGet(String, Int)
+  TcpPort(Int32)
+  Seconds(Int32)
+  HttpGet(String, Int32)
   LogMessage(String)
 }
-pub impl Eq for WaitStrategy
 pub impl Show for WaitStrategy
 
 // Type aliases
 
 // Traits
-

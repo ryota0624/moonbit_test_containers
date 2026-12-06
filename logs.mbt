@@ -98,7 +98,7 @@ pub async fn Container::stream_logs(
 
   // For follow mode, we need to disable it since we collect output first
   // True streaming would require more complex implementation
-  let stream_options = { ..options, follow: false }
+  let stream_options = { ..options, follow: false, }
   let args = build_logs_args(self.id, stream_options)
 
   // Run docker logs using exec_docker (works on both native and JS backends)

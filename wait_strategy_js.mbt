@@ -11,7 +11,7 @@
 /// Returns: Promise that resolves to boolean
 extern "js" fn check_tcp_port_sync(
   host : String,
-  port : Int,
+  port : Int32,
 ) -> @js_async.Promise[Bool] =
   #| (host, port) => {
   #|   const net = require('net');
@@ -44,7 +44,7 @@ extern "js" fn check_tcp_port_sync(
 ///|
 /// Check if a TCP port is open (JavaScript backend)
 #cfg(target="js")
-async fn check_tcp_port(host : String, port : Int) -> Bool {
+async fn check_tcp_port(host : String, port : Int32) -> Bool {
   try {
     // Call FFI function that returns a Promise
     let promise = check_tcp_port_sync(host, port)
@@ -58,12 +58,12 @@ async fn check_tcp_port(host : String, port : Int) -> Bool {
 ///|
 /// Check if an HTTP endpoint returns the expected status code (JavaScript backend)
 ///
-/// Returns: Promise that resolves to Array[AnyValue] where [success, status_code]
+/// Returns: Promise that resolves to FixedArray[AnyValue] where [success, status_code]
 extern "js" fn check_http_endpoint_sync(
   host : String,
-  port : Int,
+  port : Int32,
   path : String,
-) -> @js_async.Promise[Array[AnyValue]] =
+) -> @js_async.Promise[FixedArray[AnyValue]] =
   #| (host, port, path) => {
   #|   const http = require('http');
   #|
@@ -102,14 +102,14 @@ extern "js" fn check_http_endpoint_sync(
 #cfg(target="js")
 async fn check_http_endpoint(
   host : String,
-  port : Int,
+  port : Int32,
   path : String,
-  expected_status : Int,
+  expected_status : Int32,
 ) -> Bool {
   try {
     // Call FFI function that returns a Promise
     let promise = check_http_endpoint_sync(host, port, path)
-    // Wait for the promise to resolve and extract values from Array[AnyValue]
+    // Wait for the promise to resolve and extract values from FixedArray[AnyValue]
     let result = @js_async.Promise::wait(promise)
     let success = result[0].as_bool()
     let status_code = result[1].as_int()

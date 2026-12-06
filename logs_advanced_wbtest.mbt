@@ -43,7 +43,6 @@ async test "get_logs_with_options - tail" {
 
       // Cleanup
       let _ = c.cleanup()
-
     }
     Err(e) => {
       println("Failed to start container: \{e.to_string()}")
@@ -85,7 +84,6 @@ async test "get_logs_with_options - timestamps" {
 
       // Cleanup
       let _ = c.cleanup()
-
     }
     Err(e) => {
       println("Failed to start container: \{e.to_string()}")
@@ -118,7 +116,6 @@ async test "get_logs_with_options - follow error" {
 
       // Cleanup
       let _ = c.cleanup()
-
     }
     Err(e) => {
       println("Failed to start container: \{e.to_string()}")

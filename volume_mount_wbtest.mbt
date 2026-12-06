@@ -33,7 +33,6 @@ async test "volume mount - basic with tmpfs" {
         }
       }
       let _ = c.cleanup()
-
     }
     Err(e) => {
       println("Failed to start container with volume: \{e.to_string()}")
@@ -66,7 +65,6 @@ async test "volume mount - readonly" {
         Err(e) => abort("Failed to get logs: \{e.to_string()}")
       }
       let _ = c.cleanup()
-
     }
     Err(e) => abort("Failed to start container: \{e.to_string()}")
   }
@@ -99,7 +97,6 @@ async test "volume mount - multiple volumes" {
         Err(e) => abort("Failed to get logs: \{e.to_string()}")
       }
       let _ = c.cleanup()
-
     }
     Err(e) => abort("Failed to start container: \{e.to_string()}")
   }

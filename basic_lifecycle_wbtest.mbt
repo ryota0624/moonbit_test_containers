@@ -64,7 +64,6 @@ async test "container with env vars" {
 
       // Cleanup
       let _ = c.cleanup()
-
     }
     Err(e) => {
       println("Failed to start container: \{e.to_string()}")
