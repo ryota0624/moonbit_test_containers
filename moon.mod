@@ -1,6 +1,6 @@
 name = "ryota0624/moonbit_test_containers"
 
-version = "0.0.6"
+version = "0.0.7"
 
 readme = "README.mbt.md"
 
