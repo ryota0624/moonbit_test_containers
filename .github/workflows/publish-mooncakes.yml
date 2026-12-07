@@ -1,0 +1,55 @@
+name: Publish mooncakes
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry-run:
+        description: "Validate publication without publishing"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup MoonBit
+        run: |
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
+          echo "$HOME/.moon/bin" >> $GITHUB_PATH
+
+      - name: Fetch dependencies
+        run: moon update
+
+      - name: Setup mooncakes credentials
+        env:
+          MOONCAKES_TOKEN: ${{ secrets.MOONCAKES_TOKEN }}
+          MOONCAKES_USERNAME: ${{ secrets.MOONCAKES_USERNAME }}
+        run: |
+          if [ -z "$MOONCAKES_TOKEN" ] || [ -z "$MOONCAKES_USERNAME" ]; then
+            echo "MOONCAKES_TOKEN and MOONCAKES_USERNAME repository secrets are required"
+            exit 1
+          fi
+          mkdir -p ~/.moon
+          jq -n --arg token "$MOONCAKES_TOKEN" --arg username "$MOONCAKES_USERNAME" \
+            '{"token": $token, "username": $username}' > ~/.moon/credentials.json
+          chmod 600 ~/.moon/credentials.json
+
+      - name: Validate package
+        run: moon package --list
+
+      - name: Publish
+        env:
+          DRY_RUN: ${{ github.event.inputs.dry-run }}
+        run: |
+          if [ "$DRY_RUN" = "true" ]; then
+            moon publish --dry-run
+          else
+            moon publish
+          fi
