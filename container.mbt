@@ -19,11 +19,8 @@ fn is_hex_string(s : String) -> Bool {
 }
 
 ///|
-/// Start a container based on the image configuration
-pub async fn ContainerImage::start(
-  self : ContainerImage,
-) -> Result[Container, TestContainerError] noraise {
-  // Build docker run command arguments
+/// Build `docker run` arguments from the image configuration
+fn ContainerImage::build_run_args(self : ContainerImage) -> Array[String] {
   let args : Array[String] = ["run", "-d"]
 
   // Add port mappings (--expose + -P for random host ports)
@@ -60,6 +57,15 @@ pub async fn ContainerImage::start(
   for i = 0; i < self.cmd.length(); i = i + 1 {
     args.push(self.cmd[i])
   }
+  args
+}
+
+///|
+/// Start a container based on the image configuration
+pub async fn ContainerImage::start(
+  self : ContainerImage,
+) -> Result[Container, TestContainerError] noraise {
+  let args = self.build_run_args()
   let exec_result : Result[String, TestContainerError] = exec_docker(args)
   let container_id = match exec_result {
     Err(e) =>
