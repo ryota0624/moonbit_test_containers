@@ -1,7 +1,3 @@
-import {
-  "ryota0624/moonbit_test_containers" @lib,
-}
+supported_targets = "native+js"
 
-options(
-  "is-main": true,
-)
+pkgtype(kind: "executable")

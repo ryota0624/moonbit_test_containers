@@ -11,3 +11,8 @@ pub fn TestContainerError::to_string(self : TestContainerError) -> String {
     WaitStrategyTimeout(msg) => "Wait strategy timeout: \{msg}"
   }
 }
+
+///|
+pub impl Show for TestContainerError with fn output(self, logger) {
+  logger.write_string(self.to_string())
+}

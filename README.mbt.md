@@ -65,33 +65,26 @@ moon test --target js
 
 The Docker CLI execution is implemented separately for each backend using MoonBit's Configuration Attribute feature:
 
-- **Native**: `docker_native.mbt` uses `@process.collect_output_merged`
+- **Native**: `docker_native.mbt` uses `@process.run` from `moonbitlang/core/async/process` (stdout+stderr merged)
 - **JavaScript**: `docker_js.mbt` uses Node.js `child_process.execSync` via FFI
 
 Both implementations provide the same interface and are automatically selected based on the build target. All integration tests work identically on both backends.
 
 ## Installation
 
-Add to your `moon.mod.json`:
+Add the dependency to your module:
 
-```json
-{
-  "deps": {
-    "ryota0624/moonbit_test_containers": "0.1.0",
-    "moonbitlang/async": "0.16.5"
-  }
-}
+```bash
+moon add ryota0624/moonbit_test_containers
 ```
 
-And in your `moon.pkg.json`:
+And import it in your `moon.pkg` (the async runtime is part of `moonbitlang/core`):
 
-```json
-{
-  "import": [
-    "moonbitlang/async",
-    "moonbitlang/async/process",
-    "moonbitlang/async/http"
-  ]
+```moonbit nocheck
+///|
+import {
+  "ryota0624/moonbit_test_containers" @testcontainers,
+  "moonbitlang/core/async",
 }
 ```
 

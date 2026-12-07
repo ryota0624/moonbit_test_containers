@@ -9,11 +9,9 @@ fn is_hex_string(s : String) -> Bool {
   }
   for i = 0; i < s.length(); i = i + 1 {
     let c = s[i]
-    if not(
-        (c >= '0' && c <= '9') ||
-        (c >= 'a' && c <= 'f') ||
-        (c >= 'A' && c <= 'F'),
-      ) {
+    if !((c >= '0' && c <= '9') ||
+      (c >= 'a' && c <= 'f') ||
+      (c >= 'A' && c <= 'F')) {
       return false
     }
   }
@@ -98,7 +96,7 @@ pub async fn ContainerImage::start(
     }
   }
 
-  let container = { id: container_id, image: self, port_mappings: [] }
+  let container = { id: container_id, image: self, port_mappings: [], }
   guard container.update_port_mappings() is Ok(_) else {
     return Err(
       DockerCommandFailed(
@@ -146,7 +144,7 @@ async fn Container::update_port_mappings(
     let mut attempt = 0
     let mut last_error : TestContainerError? = None
     let mut success = false
-    while attempt < max_retries && not(success) {
+    while attempt < max_retries && !success {
       attempt = attempt + 1
       match exec_docker(args) {
         Ok(output) =>
@@ -172,12 +170,7 @@ async fn Container::update_port_mappings(
             println(
               "Warning: Port mapping failed (attempt \{attempt}/\{max_retries}): \{error_msg}",
             )
-            @async.sleep(1000) catch { // 1 second
-              _ =>
-                return Err(
-                  DockerCommandFailed("Sleep failed during port mapping retry"),
-                )
-            } // 1 second in nanoseconds
+            @async.sleep(1000)
             last_error = Some(e)
           } else {
             // Permanent error or max retries reached
@@ -188,7 +181,7 @@ async fn Container::update_port_mappings(
     }
 
     // If we exhausted retries without success, return the last error
-    if not(success) {
+    if !success {
       match last_error {
         Some(e) => return Err(e)
         None =>
@@ -205,7 +198,10 @@ async fn Container::update_port_mappings(
 
 ///|
 /// Get the host port mapped to a container port
-pub fn Container::get_host_port(self : Container, container_port : Int) -> Int? {
+pub fn Container::get_host_port(
+  self : Container,
+  container_port : Int32,
+) -> Int32? {
   for i = 0; i < self.port_mappings.length(); i = i + 1 {
     let (cport, hport) = self.port_mappings[i]
     if cport == container_port {

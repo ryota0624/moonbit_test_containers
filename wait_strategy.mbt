@@ -9,9 +9,9 @@
 /// Wait for TCP port to be open with timeout
 async fn wait_for_tcp_port(
   host : String,
-  port : Int,
-  timeout_seconds : Int,
-  poll_interval_ms? : Int = 500,
+  port : Int32,
+  timeout_seconds : Int32,
+  poll_interval_ms~ : Int32 = 500,
 ) -> Result[Unit, TestContainerError] noraise {
   let max_attempts = timeout_seconds * 1000 / poll_interval_ms
   for attempt = 0; attempt < max_attempts; attempt = attempt + 1 {
@@ -21,10 +21,7 @@ async fn wait_for_tcp_port(
       return Ok(())
     }
 
-    // Sleep between attempts - ignore sleep errors
-    @async.sleep(poll_interval_ms) catch {
-      _ => ()
-    }
+    @async.sleep(poll_interval_ms)
   } nobreak {
     Err(
       WaitStrategyTimeout(
@@ -38,11 +35,11 @@ async fn wait_for_tcp_port(
 /// Wait for HTTP endpoint to return expected status code with timeout
 async fn wait_for_http_endpoint(
   host : String,
-  port : Int,
+  port : Int32,
   path : String,
-  expected_status : Int,
-  timeout_seconds : Int,
-  poll_interval_ms? : Int = 500,
+  expected_status : Int32,
+  timeout_seconds : Int32,
+  poll_interval_ms~ : Int32 = 500,
 ) -> Result[Unit, TestContainerError] noraise {
   let max_attempts = timeout_seconds * 1000 / poll_interval_ms
   for attempt = 0; attempt < max_attempts; attempt = attempt + 1 {
@@ -54,10 +51,7 @@ async fn wait_for_http_endpoint(
       return Ok(())
     }
 
-    // Sleep between attempts - ignore sleep errors
-    @async.sleep(poll_interval_ms) catch {
-      _ => ()
-    }
+    @async.sleep(poll_interval_ms)
   } nobreak {
     Err(
       WaitStrategyTimeout(
@@ -72,8 +66,8 @@ async fn wait_for_http_endpoint(
 async fn wait_for_log_message(
   container : Container,
   message : String,
-  timeout_seconds : Int,
-  poll_interval_ms? : Int = 500,
+  timeout_seconds : Int32,
+  poll_interval_ms~ : Int32 = 500,
 ) -> Result[Unit, TestContainerError] noraise {
   let max_attempts = timeout_seconds * 1000 / poll_interval_ms
   for attempt = 0; attempt < max_attempts; attempt = attempt + 1 {
@@ -96,10 +90,7 @@ async fn wait_for_log_message(
       return Ok(())
     }
 
-    // Sleep between attempts - ignore sleep errors
-    @async.sleep(poll_interval_ms) catch {
-      _ => ()
-    }
+    @async.sleep(poll_interval_ms)
   } nobreak {
     Err(
       WaitStrategyTimeout(
@@ -114,15 +105,13 @@ async fn wait_for_log_message(
 async fn wait_for_container(
   container : Container,
   strategy : WaitStrategy,
-  timeout : Int,
+  timeout : Int32,
 ) -> Result[Unit, TestContainerError] noraise {
   match strategy {
     Seconds(seconds) => {
       // Simple delay using async sleep (milliseconds)
       let sleep_ms = seconds * 1000 // Convert seconds to milliseconds
-      @async.sleep(sleep_ms) catch {
-        e => return Err(DockerCommandFailed("Sleep failed: \{e.to_string()}"))
-      }
+      @async.sleep(sleep_ms)
       Ok(())
     }
     TcpPort(container_port) =>

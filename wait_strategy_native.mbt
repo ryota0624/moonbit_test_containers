@@ -1,18 +1,18 @@
 // Wait strategy implementation for native backend
-// Uses @process.collect_output_merged for TCP port check
+// Uses @process.run for TCP port check
 
 ///|
 /// Check if a TCP port is open using netcat (native backend)
 #cfg(target="native")
-async fn check_tcp_port(host : String, port : Int) -> Bool {
+async fn check_tcp_port(host : String, port : Int32) -> Bool {
   // Use nc (netcat) to check if port is open
   // nc -z returns 0 if connection succeeds
   let command = "nc"
   let args = ["-z", "-w", "1", host, port.to_string()]
-  let (status, _) = @process.collect_output_merged(command, args) catch {
+  let result = @process.run(command, args, stdout=Discard, stderr=Discard) catch {
     _ => return false
   }
-  status == 0
+  result.exit_code == 0
 }
 
 ///|
@@ -20,9 +20,9 @@ async fn check_tcp_port(host : String, port : Int) -> Bool {
 #cfg(target="native")
 async fn check_http_endpoint(
   host : String,
-  port : Int,
+  port : Int32,
   path : String,
-  expected_status : Int,
+  expected_status : Int32,
 ) -> Bool {
   // Construct URL
   let url = "http://\{host}:\{port}\{path}"

@@ -1,14 +1,22 @@
 import {
-  "moonbitlang/async/process",
-  "moonbitlang/async",
-  "moonbitlang/async/http",
-  "moonbitlang/core/strconv",
-  "moonbitlang/core/test",
-  "moonbitlang/async/js_async",
+  "moonbitlang/core/async",
+  "moonbitlang/core/string",
 }
 
+#cfg(target="native")
+import {
+  "moonbitlang/core/async/process",
+  "moonbitlang/core/async/http",
+}
+
+#cfg(target="js")
+import {
+  "moonbitlang/core/async/js_async",
+}
+
+supported_targets = "native+js"
+
 options(
-  "supported-targets": [ "native", "js" ],
   targets: {
     "docker_js.mbt": [ "js" ],
     "docker_native.mbt": [ "native" ],

@@ -1,5 +1,5 @@
 // Docker command executor for native backend
-// Uses @process.collect_output_merged
+// Uses @process.run with stdout/stderr merged
 
 ///|
 /// Execute docker command using native process execution
@@ -8,7 +8,12 @@ pub async fn exec_docker(
   args : Array[String],
 ) -> Result[String, TestContainerError] noraise {
   let command = "docker"
-  let (status, output) = @process.collect_output_merged(command, args) catch {
+  let result = @process.run(
+    command,
+    args,
+    stdout=Collect,
+    stderr=DuplicateStdout,
+  ) catch {
     e => {
       let error_msg = e.to_string()
       // Check if error indicates Docker CLI is not installed
@@ -24,7 +29,8 @@ pub async fn exec_docker(
       return Err(DockerCommandFailed(error_msg))
     }
   }
-  let output_view = output.text() catch {
+  let status = result.exit_code
+  let output_view = result.stdout_text() catch {
     e => return Err(DockerCommandFailed(e.to_string()))
   }
   // Convert StringView to String and trim
